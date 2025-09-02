@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Voice Shopping Assistant</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+      crossorigin="anonymous"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body class="min-h-screen flex items-center justify-center p-4">
+    <div class="container">
+      <h1 id="appTitle" class="text-2xl font-bold text-center mb-6">
+        Voice Shopping Assistant
+      </h1>
+      <div class="controls-section">
+        <select id="languageSelect" class="language-select">
+          <option value="en-US">English</option>
+          <option value="es-ES">Español</option>
+          <option value="fr-FR">Français</option>
+          <option value="de-DE">Deutsch</option>
+          <option value="hi-IN">हिन्दी</option>
+        </select>
+        <div class="voice-control">
+          <button
+            id="micButton"
+            class="mic-button"
+            aria-label="Toggle voice input"
+          >
+            <i class="fas fa-microphone"></i>
+          </button>
+          <span id="voiceStatus" class="text-sm font-medium"
+            >Press to speak</span
+          >
+        </div>
+      </div>
+      <div class="shopping-section">
+        <div class="section-header">
+          <h2 id="listTitle" class="section-title">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="itemsCount" class="items-count">(0 items)</span>
+          </h2>
+        </div>
+        <ul id="shoppingItems" class="mt-2"></ul>
+      </div>
+      <div class="suggestions-section">
+        <h3 id="suggestionsTitle" class="section-title">
+          <i class="fas fa-lightbulb"></i>
+          Smart Suggestions
+        </h3>
+        <div id="suggestions" class="grid grid-cols-2 gap-3"></div>
+      </div>
+      <div class="seasonal-items-section">
+        <h3 id="seasonalTitle" class="seasonal-title">
+          <i class="fas fa-seedling"></i>
+          <span id="seasonalTitleText">Seasonal Items</span>
+        </h3>
+        <div id="seasonalItems" class="grid grid-cols-2 gap-3"></div>
+      </div>
+      <div class="history-section">
+        <h3 id="historyTitle" class="section-title">
+          <i class="fas fa-history"></i>
+          Shopping History
+        </h3>
+        <div id="history" class="history-container"></div>
+      </div>
+    </div>
+    <!-- Search Results Popup -->
+    <div class="search-popup" id="searchPopup">
+      <div class="search-popup-content">
+        <div class="search-popup-header">
+          <h2 class="search-popup-title">
+            <i class="fas fa-search"></i>
+            <span id="searchPopupTitle">Search Results</span>
+          </h2>
+          <button class="search-popup-close" id="searchPopupClose">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="search-results-list" id="searchResultsList">
+          <!-- Results will be inserted here by JavaScript -->
+        </div>
+      </div>
+    </div>
+    <script type="module" src="scripts/app.js"></script>
+  </body>
+</html>
