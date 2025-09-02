@@ -62,38 +62,38 @@ project-root/
 ### **🔍 Search Commands**
 
 - `find milk`
-- `search for apples`
 - `show me bananas under 5`
 - `find bread below 10`
-- `search for cheese under 15`
+- `search cheese under 15`
 
 ### **➕ Add to List**
 
-- `add milk to my list`
-- `add 2 apples to my shopping list`
-- `put bananas in my list`
-- `add bread`
-- `add chocolate under 5 to list`
+- `add milk`
+- `i want milk`
+- `i need milk`
+- `add 2 apples and 4 mangoes`
 
 ### **➖ Remove from List**
 
 - `remove milk`
 - `delete apples from my list`
-- `take out bread`
-- `remove bananas from shopping list`
+
+### **➕ Modify from item A to item B**
+
+- `change milk to grapes`
+- `replace apples with oranges`
+- `change olives with walnuts`
+- `modify eggs with chicken`
 
 ### **📜 Show List**
 
 - `show my shopping list`
-- `display all items`
-- `what's in my cart`
 - `read my shopping list`
 
 ### **🗑 Clear List**
 
 - `clear my list`
 - `empty shopping list`
-- `remove everything from my list`
 
 ---
 
