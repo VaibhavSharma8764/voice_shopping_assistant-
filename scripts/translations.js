@@ -41,8 +41,6 @@ export const translations = {
     decrease: "Decrease",
     seasonal: "Seasonal",
     seasonalItemsTitle: "Seasonal Items",
-
-    // Add the same keys for other languages (es-ES, fr-FR, de-DE, hi-IN)
   },
   "es-ES": {
     title: "Asistente de Compras por Voz",
@@ -79,7 +77,7 @@ export const translations = {
     quantityUpdated: "Cantidad de {item} actualizada a {quantity}",
     quantityIncreased: "Agregado {quantity} más de {item}, total ahora {total}",
     searching: "Buscando {item}...",
-    searchFoundNew: "Encontrado {item}: {results}",
+    searchFound: "Encontrado {item}: {results}",
     searchNotFound: "No se encontró {item}. ¿Qué tal {substitute}?",
     noSubstitute: "ningún sustituto disponible",
     remove: "Eliminar",
@@ -92,7 +90,7 @@ export const translations = {
     listTitle: "Votre Liste de Courses",
     suggestionsTitle: "Suggestions Intelligentes",
     historyTitle: "Historique des Achats",
-    pressToSpeak: "Appuyez pour hablar",
+    pressToSpeak: "Appuyez pour parler",
     listening: "Écoute...",
     emptyList:
       "Votre liste est vide. Ajoutez des articles en utilisant des commandes vocales !",
@@ -125,7 +123,7 @@ export const translations = {
     quantityIncreased:
       "Ajouté {quantity} de plus {item}, total maintenant {total}",
     searching: "Recherche de {item}...",
-    searchFoundNew: "Trouvé {item}: {results}",
+    searchFound: "Trouvé {item}: {results}",
     searchNotFound: "{item} non trouvé. Que diriez-vous de {substitute}?",
     noSubstitute: "aucun substitut disponible",
     remove: "Supprimer",
@@ -156,7 +154,7 @@ export const translations = {
     searchFound: "{item} für ${price} gefunden. Ersatz: {substitute}.",
     searchOver:
       "{item} kostet ${price}, was über deinem Limit von ${maxPrice} liegt. Ersatz: {substitute}.",
-    listContains: "Deine Einkaufsliste contient: {list}.",
+    listContains: "Deine Einkaufsliste enthält: {list}.",
     listEmpty: "Deine Einkaufsliste ist leer.",
     errorProcess:
       "Fehler bei der Verarbeitung des Befehls. Bitte versuche es erneut.",
@@ -170,7 +168,7 @@ export const translations = {
     quantityIncreased:
       "{quantity} weitere {item} hinzugefügt, insgesamt jetzt {total}",
     searching: "Suche nach {item}...",
-    searchFoundNew: "Gefunden {item}: {results}",
+    searchFound: "Gefunden {item}: {results}",
     searchNotFound: "{item} nicht gefunden. Wie wäre es mit {substitute}?",
     noSubstitute: "kein Ersatz verfügbar",
     remove: "Entfernen",
@@ -213,7 +211,7 @@ export const translations = {
     quantityUpdated: "{item} की मात्रा {quantity} पर अपडेट की गई",
     quantityIncreased: "{quantity} और {item} जोड़े गए, कुल अब {total}",
     searching: "{item} खोज रहा हूं...",
-    searchFoundNew: "मिल गया {item}: {results}",
+    searchFound: "मिल गया {item}: {results}",
     searchNotFound: "{item} नहीं मिला। {substitute} के बारे में क्या विचार है?",
     noSubstitute: "कोई विकल्प उपलब्ध नहीं",
     remove: "हटाएं",
@@ -241,6 +239,8 @@ export const commandKeywords = {
     clear: ["borrar", "limpiar"],
     list: ["lista", "mostrar"],
     search: ["buscar", "encontrar"],
+    priceKeywords: ["menos de", "inferior a", "por debajo de"],
+    brandKeywords: ["de", "marca"],
   },
   "fr-FR": {
     add: ["ajouter", "j'ai besoin", "je veux"],
@@ -249,6 +249,8 @@ export const commandKeywords = {
     clear: ["effacer", "vider"],
     list: ["liste", "montrer"],
     search: ["chercher", "trouver"],
+    priceKeywords: ["moins de", "inférieur à", "en dessous de"],
+    brandKeywords: ["de", "marque"],
   },
   "de-DE": {
     add: ["hinzufügen", "ich brauche", "ich will"],
@@ -257,6 +259,8 @@ export const commandKeywords = {
     clear: ["löschen", "leeren"],
     list: ["liste", "zeigen"],
     search: ["suchen", "finden"],
+    priceKeywords: ["unter", "weniger als", "unterhalb"],
+    brandKeywords: ["von", "Marke"],
   },
   "hi-IN": {
     add: ["जोड़ें", "मुझे चाहिए"],
@@ -265,6 +269,8 @@ export const commandKeywords = {
     clear: ["साफ़", "खाली"],
     list: ["सूची", "दिखाएं"],
     search: ["खोजें", "ढूंढें"],
+    priceKeywords: ["कम", "नीचे", "से कम"],
+    brandKeywords: ["से", "ब्रांड"],
   },
 };
 

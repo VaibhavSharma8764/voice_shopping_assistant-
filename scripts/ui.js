@@ -6,13 +6,10 @@ import {
 } from "./suggestions.js";
 
 export function setupUI(appState) {
-  console.log("setupUI: Setting up UI");
   updateUI(appState);
 
-  // Setup event listeners for remove buttons
   document.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      console.log("Remove button clicked for:", btn.getAttribute("data-item"));
       if (
         appState.shoppingListFunctions &&
         appState.shoppingListFunctions.removeItem
@@ -21,22 +18,14 @@ export function setupUI(appState) {
           btn.getAttribute("data-item"),
           appState
         );
-      } else {
-        console.log("Remove item function not available");
       }
     });
   });
-
-  console.log("setupUI: UI setup completed");
 }
 
 export function updateUI(appState) {
-  console.log("updateUI: Updating UI for language:", appState.currentLang);
-
   const trans = appState.translations[appState.currentLang];
-  console.log("updateUI: Translations loaded:", trans);
 
-  // Update all text elements with translations
   const appTitle = document.getElementById("appTitle");
   const listTitle = document.getElementById("listTitle");
   const suggestionsTitle = document.getElementById("suggestionsTitle");
@@ -44,37 +33,23 @@ export function updateUI(appState) {
   const seasonalTitle = document.getElementById("seasonalTitleText");
 
   if (appTitle) appTitle.textContent = trans.title;
-  if (listTitle && listTitle.firstChild) {
+  if (listTitle && listTitle.firstChild)
     listTitle.firstChild.textContent = trans.listTitle + " ";
-  }
   if (suggestionsTitle) suggestionsTitle.textContent = trans.suggestionsTitle;
   if (historyTitle) historyTitle.textContent = trans.historyTitle;
   if (seasonalTitle)
     seasonalTitle.textContent = trans.seasonalItemsTitle || "Seasonal Items";
 
   const voiceStatus = document.getElementById("voiceStatus");
-  if (voiceStatus) {
-    voiceStatus.textContent = trans.pressToSpeak;
-  } else {
-    console.log("updateUI: voiceStatus element not found");
-  }
+  if (voiceStatus) voiceStatus.textContent = trans.pressToSpeak;
 
-  // Update the language selector to show the current language
   const languageSelect = document.getElementById("languageSelect");
-  if (languageSelect) {
-    languageSelect.value = appState.currentLang;
-    console.log("updateUI: Language select updated to:", appState.currentLang);
-  } else {
-    console.log("updateUI: languageSelect element not found");
-  }
+  if (languageSelect) languageSelect.value = appState.currentLang;
 
-  // Re-render all components
   renderShoppingList(appState);
   renderSuggestions(appState);
   renderSeasonalItems(appState);
   renderHistory(appState);
-
-  console.log("updateUI: UI update completed");
 }
 
 export function renderShoppingList(appState) {
@@ -82,12 +57,7 @@ export function renderShoppingList(appState) {
   const itemsCount = document.getElementById("itemsCount");
   const trans = appState.translations[appState.currentLang];
 
-  if (!shoppingItems || !itemsCount) {
-    console.log(
-      "renderShoppingList: Shopping items or items count element not found"
-    );
-    return;
-  }
+  if (!shoppingItems || !itemsCount) return;
 
   itemsCount.textContent = `(${appState.items.length} ${
     appState.items.length === 1 ? trans.itemSingular : trans.itemPlural
@@ -104,19 +74,13 @@ export function renderShoppingList(appState) {
     return;
   }
 
-  // Group items by category
   const itemsByCategory = {};
   appState.items.forEach((item) => {
     const category = getCategory(item.name, appState.currentLang.split("-")[0]);
-    if (!itemsByCategory[category]) {
-      itemsByCategory[category] = [];
-    }
+    if (!itemsByCategory[category]) itemsByCategory[category] = [];
     itemsByCategory[category].push(item);
   });
 
-  console.log("renderShoppingList: Items by category:", itemsByCategory);
-
-  // Render each category with its items
   Object.entries(itemsByCategory).forEach(([category, items]) => {
     const categoryHeader = document.createElement("div");
     categoryHeader.className = "category-header flex items-center mt-4 mb-2";
@@ -153,7 +117,6 @@ export function renderShoppingList(appState) {
     });
   });
 
-  // Reattach event listeners
   document.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (appState.shoppingListFunctions?.removeItem) {
@@ -165,7 +128,6 @@ export function renderShoppingList(appState) {
     });
   });
 
-  // Add decrease quantity buttons
   document.querySelectorAll(".decrease-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (appState.shoppingListFunctions?.modifyQuantity) {
@@ -181,41 +143,22 @@ export function renderShoppingList(appState) {
       }
     });
   });
-
-  console.log("renderShoppingList: Shopping list rendering completed");
 }
-export function renderSeasonalItems(appState) {
-  console.log("renderSeasonalItems: Rendering seasonal items");
 
+export function renderSeasonalItems(appState) {
   const seasonalContainer = document.getElementById("seasonalItems");
-  if (!seasonalContainer) {
-    console.log("renderSeasonalItems: Seasonal items container not found");
-    return;
-  }
+  if (!seasonalContainer) return;
 
   seasonalContainer.innerHTML = "";
 
-  // Get current month (0-11)
   const currentMonth = new Date().getMonth();
-
-  // Get language code (e.g., "en" from "en-US")
   const langCode = appState.currentLang.split("-")[0];
-
-  // Get seasonal items for current month and language
   const seasonalItems = getSeasonalItemsForMonth(currentMonth, langCode);
-
-  // Get translations
   const trans = appState.translations[appState.currentLang];
 
-  // Filter out items already in the shopping list
   const availableSeasonalItems = seasonalItems.filter(
     (item) =>
       !appState.items.some((i) => i.name.toLowerCase() === item.toLowerCase())
-  );
-
-  console.log(
-    "renderSeasonalItems: Available seasonal items:",
-    availableSeasonalItems
   );
 
   if (availableSeasonalItems.length === 0) {
@@ -230,7 +173,6 @@ export function renderSeasonalItems(appState) {
     return;
   }
 
-  // Display up to 4 seasonal items
   availableSeasonalItems.slice(0, 4).forEach((item, index) => {
     const category = getCategory(item, langCode);
     const icon = getCategoryIcon(category);
@@ -265,24 +207,14 @@ export function renderSeasonalItems(appState) {
     });
     seasonalContainer.appendChild(div);
   });
-
-  console.log("renderSeasonalItems: Seasonal items rendering completed");
 }
-export function renderSuggestions(appState) {
-  console.log("renderSuggestions: Rendering suggestions");
 
+export function renderSuggestions(appState) {
   const suggestions = document.getElementById("suggestions");
-  if (!suggestions) {
-    console.log("renderSuggestions: Suggestions element not found");
-    return;
-  }
+  if (!suggestions) return;
 
   suggestions.innerHTML = "";
-
-  // Use the smart suggestions generator
   const suggestionItems = generateSmartSuggestions(appState);
-
-  console.log("renderSuggestions: Suggestion items:", suggestionItems);
 
   suggestionItems.forEach((item, index) => {
     const category = getCategory(item, appState.currentLang.split("-")[0]);
@@ -298,7 +230,6 @@ export function renderSuggestions(appState) {
       <div>${item.replace(/\b\w/g, (l) => l.toUpperCase())}</div>
     `;
     div.addEventListener("click", () => {
-      console.log("Suggestion clicked:", item);
       if (
         !appState.items.some((i) => i.name.toLowerCase() === item.toLowerCase())
       ) {
@@ -307,8 +238,6 @@ export function renderSuggestions(appState) {
           appState.shoppingListFunctions.addItem
         ) {
           appState.shoppingListFunctions.addItem(item, 1, appState);
-        } else {
-          console.log("Add item function not available");
         }
       } else {
         speakText(
@@ -322,44 +251,30 @@ export function renderSuggestions(appState) {
     });
     suggestions.appendChild(div);
   });
-
-  console.log("renderSuggestions: Suggestions rendering completed");
 }
 
 export function renderHistory(appState) {
-  console.log("renderHistory: Rendering history");
-
   const history = document.getElementById("history");
-  if (!history) {
-    console.log("renderHistory: History element not found");
-    return;
-  }
+  if (!history) return;
 
   const trans = appState.translations[appState.currentLang];
   history.innerHTML = "";
 
   if (appState.shoppingHistory.length === 0) {
     history.innerHTML = `<div class="text-gray-500 p-3 text-center">${trans.listEmpty}</div>`;
-    console.log("renderHistory: Empty history rendered");
     return;
   }
 
-  // Group history items by category
   const historyByCategory = {};
   appState.shoppingHistory
     .slice(-5)
     .reverse()
     .forEach((item) => {
       const category = getCategory(item, appState.currentLang.split("-")[0]);
-      if (!historyByCategory[category]) {
-        historyByCategory[category] = [];
-      }
+      if (!historyByCategory[category]) historyByCategory[category] = [];
       historyByCategory[category].push(item);
     });
 
-  console.log("renderHistory: History by category:", historyByCategory);
-
-  // Render history items with category icons
   Object.entries(historyByCategory).forEach(([category, items]) => {
     const icon = getCategoryIcon(category);
 
@@ -386,11 +301,8 @@ export function renderHistory(appState) {
       history.appendChild(div);
     });
   });
-
-  console.log("renderHistory: History rendering completed");
 }
 
-// Helper function to find item index by name
 function findIndexByName(items, name) {
   return items.findIndex((it) => {
     const itemName = it.name.toLowerCase();

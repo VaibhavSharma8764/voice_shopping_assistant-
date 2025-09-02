@@ -7,6 +7,7 @@ export function setupSpeechRecognition(appState) {
 
   const SpeechRecognition =
     window.SpeechRecognition || window.webkitSpeechRecognition;
+
   if (!SpeechRecognition) {
     voiceStatus.textContent = "Speech recognition not supported";
     micButton.disabled = true;
@@ -44,11 +45,7 @@ export function setupSpeechRecognition(appState) {
       appState.currentLang
     ].heard.replace("{transcript}", transcript);
 
-    // Use the processVoiceCommand from appState
-    if (
-      appState.shoppingListFunctions &&
-      appState.shoppingListFunctions.processVoiceCommand
-    ) {
+    if (appState.shoppingListFunctions?.processVoiceCommand) {
       appState.shoppingListFunctions.processVoiceCommand(transcript, appState);
     }
   });
@@ -64,15 +61,13 @@ export function setupSpeechRecognition(appState) {
     voiceStatus.textContent = appState.translations[
       appState.currentLang
     ].error.replace("{error}", e.error);
-    console.error("Speech recognition error:", e.error);
   });
 
   languageSelect.addEventListener("change", () => {
     appState.currentLang = languageSelect.value;
     recognition.lang = appState.currentLang;
 
-    // Use updateUI from appState
-    if (appState.renderFunctions && appState.renderFunctions.updateUI) {
+    if (appState.renderFunctions?.updateUI) {
       appState.renderFunctions.updateUI(appState);
     }
 

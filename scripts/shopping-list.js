@@ -15,10 +15,10 @@ function normalizeName(name = "") {
 
 function singularize(word = "") {
   const w = normalize(word);
-  if (w.endsWith("ies")) return w.slice(0, -3) + "y"; // berries -> berry
-  if (w.endsWith("ses")) return w.slice(0, -2); // classes -> class
-  if (w.endsWith("es")) return w.slice(0, -2); // tomatoes -> tomato
-  if (w.endsWith("s")) return w.slice(0, -1); // apples -> apple
+  if (w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (w.endsWith("ses")) return w.slice(0, -2);
+  if (w.endsWith("es")) return w.slice(0, -2);
+  if (w.endsWith("s")) return w.slice(0, -1);
   return w;
 }
 
@@ -48,13 +48,10 @@ export function setupShoppingList(appState) {
 /* ---------- Enhanced voice command parser with NLP ---------- */
 export function processVoiceCommand(transcript, appState) {
   try {
-    console.log("Processing voice command:", transcript);
-    const convertedTranscript = convertWordsToNumbers(transcript);
-    console.log("Converted transcript:", convertedTranscript);
-
+    let cleanTranscript = transcript.trim().replace(/[.,!?]$/, "");
+    const convertedTranscript = convertWordsToNumbers(cleanTranscript);
     const trans = appState.translations[appState.currentLang];
 
-    // Enhanced NLP patterns for better understanding
     const patterns = {
       add: [
         /(?:add|buy|get|need|want|i'd like|i would like)\s+(?:(\d+)\s+)?(.+)/i,
@@ -76,23 +73,17 @@ export function processVoiceCommand(transcript, appState) {
       clear: [/(?:clear|empty|erase)\s+(?:my )?list/i, /start over|remove all/],
     };
 
-    // Try to match patterns for each command type
     for (const [type, typePatterns] of Object.entries(patterns)) {
       for (const pattern of typePatterns) {
         const match = convertedTranscript.match(pattern);
         if (match) {
-          console.log(`Matched ${type} pattern:`, match);
-
           switch (type) {
             case "add":
               let itemsToProcess = [];
 
               if (match[1] && match[2]) {
-                // Pattern with quantity: "add 5 mangoes"
                 const quantity = parseInt(match[1]) || 1;
                 const itemContent = match[2].trim();
-
-                // Now parse the items - the conversion is already done
                 const separators = appState.separators[appState.currentLang];
                 const sepRegex = new RegExp(
                   `\\s*(?:${separators.join("|")})\\s*`
@@ -102,9 +93,7 @@ export function processVoiceCommand(transcript, appState) {
                   .map((item) => item.trim())
                   .filter(Boolean);
 
-                // Process each item to extract quantity if specified
                 items.forEach((item) => {
-                  // Check if item starts with a number (e.g., "2 apples")
                   const quantityMatch = item.match(/^(\d+)\s+(.+)/);
                   if (quantityMatch) {
                     itemsToProcess.push({
@@ -112,7 +101,6 @@ export function processVoiceCommand(transcript, appState) {
                       name: quantityMatch[2].trim(),
                     });
                   } else {
-                    // Use the initial quantity for this item
                     itemsToProcess.push({
                       quantity: quantity,
                       name: item,
@@ -120,10 +108,7 @@ export function processVoiceCommand(transcript, appState) {
                   }
                 });
               } else if (match[2]) {
-                // Pattern without initial quantity: "add mangoes"
                 const content = match[2].trim();
-
-                // Parse items that might have individual quantities
                 const multiItemRegex =
                   /(\d+)\s+([a-zA-Z][a-zA-Z\s]+?)(?=\s+\d+\s+[a-zA-Z]|\s*$|\,|\sand\s)/gi;
                 let multiMatch;
@@ -135,7 +120,6 @@ export function processVoiceCommand(transcript, appState) {
                   });
                 }
 
-                // Handle any remaining items without explicit quantities
                 const remainingContent = content
                   .replace(multiItemRegex, "")
                   .trim();
@@ -151,14 +135,13 @@ export function processVoiceCommand(transcript, appState) {
 
                   remainingItems.forEach((item) => {
                     itemsToProcess.push({
-                      quantity: 1, // Default quantity
+                      quantity: 1,
                       name: item,
                     });
                   });
                 }
               }
 
-              // Process all items
               if (itemsToProcess.length > 0) {
                 itemsToProcess.forEach((item) => {
                   addItem(item.name, item.quantity, appState);
@@ -169,10 +152,7 @@ export function processVoiceCommand(transcript, appState) {
 
             case "remove":
               if (match[1]) {
-                // Clean up the item name - remove any trailing "from my list" text
                 let itemToRemove = match[1].trim();
-
-                // Remove phrases like "from my list", "from list", etc.
                 const removeFromListPattern = /\s+from\s+(?:my\s+)?list$/i;
                 if (removeFromListPattern.test(itemToRemove)) {
                   itemToRemove = itemToRemove.replace(
@@ -181,7 +161,6 @@ export function processVoiceCommand(transcript, appState) {
                   );
                 }
 
-                // Remove phrases like "please", "thanks", etc.
                 const politePattern =
                   /\s+(?:please|thanks|thank you|pls|plz)$/i;
                 if (politePattern.test(itemToRemove)) {
@@ -197,7 +176,6 @@ export function processVoiceCommand(transcript, appState) {
 
             case "modify":
               if (match[1] && match[2]) {
-                // Check if it's a quantity modification
                 if (!isNaN(match[2])) {
                   modifyQuantity(match[1].trim(), parseInt(match[2]), appState);
                 } else {
@@ -211,24 +189,19 @@ export function processVoiceCommand(transcript, appState) {
               if (match[1]) {
                 const maxPrice = match[2] ? parseInt(match[2]) : null;
                 const brand = match[3] ? match[3].trim() : null;
-
-                // Clean up the search query
                 let searchQuery = match[1].trim();
 
-                // Remove any trailing price-related text that might have been partially captured
                 const pricePattern = /\s+under\s+\$\d+$|\s+below\s+\$\d+$/i;
                 if (pricePattern.test(searchQuery)) {
                   searchQuery = searchQuery.replace(pricePattern, "");
                 }
 
-                // Remove brand-related text
                 const brandPattern =
                   /\s+from\s+[a-zA-Z\s]+$|\s+by\s+[a-zA-Z\s]+$/i;
                 if (brandPattern.test(searchQuery)) {
                   searchQuery = searchQuery.replace(brandPattern, "");
                 }
 
-                // Remove polite words
                 const politePattern =
                   /\s+(?:please|thanks|thank you|pls|plz)$/i;
                 if (politePattern.test(searchQuery)) {
@@ -250,16 +223,12 @@ export function processVoiceCommand(transcript, appState) {
       }
     }
 
-    // ... rest of the fallback processing remains the same
-
-    // Fallback to original keyword-based processing
     const keywords = appState.commandKeywords[appState.currentLang];
     let commandType = null;
     let matchKeyword = "";
 
-    // Check for modify command (change X to Y)
     const modifyMatch = convertedTranscript.match(
-      /(change|replace|modify)\s+(.+?)\s+(?:to|with)\s+(.+)/i
+      /(change|replace|modify)\s+(.+?)\s+(?:2|with)\s+(.+)/i
     );
     if (modifyMatch) {
       const oldItem = modifyMatch[2].trim();
@@ -268,7 +237,6 @@ export function processVoiceCommand(transcript, appState) {
       return;
     }
 
-    // detect other commands
     for (const type in keywords) {
       for (const kw of keywords[type]) {
         if (convertedTranscript.includes(kw)) {
@@ -282,8 +250,6 @@ export function processVoiceCommand(transcript, appState) {
 
     if (commandType === "add") {
       const itemPart = convertedTranscript.split(matchKeyword)[1]?.trim() || "";
-
-      // Parse multiple items with improved logic
       const items = [];
       const multiItemRegex =
         /(\d+)\s+([a-zA-Z][a-zA-Z\s]*?)(?=\s+\d+\s+[a-zA-Z]|\s*$|\,|\sand\s)/gi;
@@ -298,7 +264,6 @@ export function processVoiceCommand(transcript, appState) {
         remainingText = remainingText.replace(match[0], "").trim();
       }
 
-      // Process any remaining items
       if (remainingText) {
         const separators = appState.separators[appState.currentLang];
         const sepRegex = new RegExp(`\\s*(?:${separators.join("|")})\\s*`);
@@ -323,7 +288,6 @@ export function processVoiceCommand(transcript, appState) {
         });
       }
 
-      // Add all items
       if (items.length > 0) {
         items.forEach((item) => {
           addItem(item.name, item.quantity, appState);
@@ -378,7 +342,6 @@ export function processVoiceCommand(transcript, appState) {
   } catch (error) {
     const trans = appState.translations[appState.currentLang];
     setVoiceStatus(trans.errorProcess);
-    console.error("Command processing error:", error);
   }
 }
 
@@ -389,7 +352,6 @@ export function addItem(itemName, quantity = 1, appState) {
   const trans = appState.translations[appState.currentLang];
 
   if (existingIdx !== -1) {
-    // If item exists, increase quantity
     appState.items[existingIdx].quantity += quantity;
     speakText(
       trans.quantityIncreased
@@ -408,7 +370,6 @@ export function addItem(itemName, quantity = 1, appState) {
     );
   }
 
-  // Update shopping history
   appState.shoppingHistory.push(normalize(itemName));
   localStorage.setItem(
     "shoppingHistory",
@@ -447,15 +408,6 @@ export function removeItem(itemName, appState) {
 }
 
 export function modifyItem(oldItemName, newItemName, quantity = 1, appState) {
-  console.log(
-    "[modifyItem] Old:",
-    oldItemName,
-    "New:",
-    newItemName,
-    "Qty:",
-    quantity
-  );
-
   const oldLower = normalizeName(oldItemName);
   const formattedNewName = newItemName
     .trim()
@@ -470,7 +422,6 @@ export function modifyItem(oldItemName, newItemName, quantity = 1, appState) {
   if (index !== -1) {
     appState.items[index] = { name: formattedNewName, quantity };
 
-    // Update history
     const historyIndex = appState.shoppingHistory.indexOf(oldLower);
     if (historyIndex !== -1) {
       appState.shoppingHistory[historyIndex] = formattedNewName.toLowerCase();
@@ -539,11 +490,10 @@ export function clearList(appState) {
 }
 
 export function searchItem(itemName, maxPrice = null, brand = null, appState) {
-  const cleanName = itemName.replace(/[^\w\s]/g, "").trim(); // Remove punctuation
-  const normalizedName = normalizeName(cleanName); // For matching
+  const cleanName = itemName.replace(/[^\w\s]/g, "").trim();
+  const normalizedName = normalizeName(cleanName);
   const trans = appState.translations[appState.currentLang];
 
-  // Show loading in popup
   const resultsList = document.getElementById("searchResultsList");
   if (resultsList) {
     resultsList.innerHTML = `
@@ -554,7 +504,6 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
     `;
   }
 
-  // Show popup immediately
   const popup = document.getElementById("searchPopup");
   if (popup) {
     popup.classList.add("active");
@@ -568,18 +517,14 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
     popupTitle.textContent = titleText;
   }
 
-  // Speak the searching message
   let speakMessage = trans.searching.replace("{item}", cleanName);
   if (maxPrice) speakMessage += ` under $${maxPrice}`;
   if (brand) speakMessage += ` from ${brand}`;
   speakText(speakMessage, appState.currentLang);
 
-  // Simulate API call or database lookup
   setTimeout(() => {
-    // Get mock results with cleaned name
-    const mockResults = getMockSearchResults(normalizedName); // Use normalized name for better matching
+    const mockResults = getMockSearchResults(normalizedName);
 
-    // Filter by max price if specified
     let filteredResults = mockResults;
     if (maxPrice) {
       filteredResults = filteredResults.filter(
@@ -587,7 +532,6 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
       );
     }
 
-    // Filter by brand if specified
     if (brand) {
       const brandLower = brand.toLowerCase();
       filteredResults = filteredResults.filter(
@@ -595,7 +539,6 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
       );
     }
 
-    // Display results
     if (window.showSearchResults) {
       window.showSearchResults(
         cleanName,
@@ -606,7 +549,6 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
       );
     }
 
-    // Speak results
     if (filteredResults.length > 0) {
       let speechMessage = `Found ${filteredResults.length} options for ${cleanName}. `;
       if (maxPrice) speechMessage += `under $${maxPrice} `;
@@ -625,7 +567,7 @@ export function searchItem(itemName, maxPrice = null, brand = null, appState) {
       let message = `No ${cleanName}`;
       if (maxPrice) message += ` under $${maxPrice}`;
       if (brand) message += ` from ${brand}`;
-      message += ` found. How about ${substitute} instead?`;
+      message += ` found.`;
 
       setTimeout(() => speakText(message, appState.currentLang), 300);
     }

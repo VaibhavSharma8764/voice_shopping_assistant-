@@ -65,19 +65,9 @@ const languageDefaults = {
 };
 
 export function initializeApp() {
-  console.log("initializeApp: Starting app initialization");
-
-  // Get saved language or default to English
   const savedLang = localStorage.getItem("preferredLanguage") || "en-US";
-  console.log("initializeApp: Saved language from localStorage:", savedLang);
-
-  // Get defaults for the saved language
   const defaults = languageDefaults[savedLang] || languageDefaults["en-US"];
-  console.log("initializeApp: Loaded defaults for language:", defaults);
-
-  // Get shopping history from localStorage or use defaults
   const storedHistory = JSON.parse(localStorage.getItem("shoppingHistory"));
-  console.log("initializeApp: Stored shopping history:", storedHistory);
 
   return {
     items: [],
@@ -89,14 +79,12 @@ export function initializeApp() {
     commandKeywords,
     separators,
     priceKeywords,
-    // These will be populated by app.js
     shoppingListFunctions: null,
     renderFunctions: null,
   };
 }
 
 export function speakText(text, lang) {
-  console.log("speakText: Speaking text:", text, "in language:", lang);
   if ("speechSynthesis" in window) {
     const speech = new SpeechSynthesisUtterance(text);
     speech.lang = lang;
@@ -107,73 +95,46 @@ export function speakText(text, lang) {
   }
 }
 
-// New function to change language and reset data
 export function changeLanguage(newLang, appState) {
-  console.log("changeLanguage: Changing to language:", newLang);
-  console.log("changeLanguage: Current appState:", appState);
-
-  // Clear localStorage completely
   localStorage.clear();
-  console.log("changeLanguage: localStorage cleared");
-
-  // Set the new language preference
   localStorage.setItem("preferredLanguage", newLang);
-  console.log("changeLanguage: Saved new language preference:", newLang);
 
-  // Get defaults for the new language
   const defaults = languageDefaults[newLang] || languageDefaults["en-US"];
-  console.log("changeLanguage: Loaded defaults for new language:", defaults);
 
-  // Reset app state with language-specific data
   appState.items = [];
   appState.shoppingHistory = defaults.shoppingHistory;
   appState.seasonalItems = defaults.seasonalItems;
   appState.substitutes = defaults.substitutes;
   appState.currentLang = newLang;
 
-  console.log("changeLanguage: Updated appState:", appState);
-
-  // Save the new shopping history to localStorage
   localStorage.setItem(
     "shoppingHistory",
     JSON.stringify(defaults.shoppingHistory)
   );
-  console.log("changeLanguage: Saved new shopping history to localStorage");
 
-  // Show language-specific confirmation message
   const trans = appState.translations[newLang];
   const message = trans.languageChanged.replace(
     "{language}",
     trans.languageName
   );
-  console.log("changeLanguage: Confirmation message:", message);
 
-  // Update UI status and speak confirmation
   setVoiceStatus(message);
   speakText(message, newLang);
 
-  // Re-render the UI with the new language
   if (appState.renderFunctions) {
-    console.log("changeLanguage: Calling render functions");
     appState.renderFunctions.renderShoppingList(appState);
     appState.renderFunctions.renderSuggestions(appState);
     appState.renderFunctions.renderHistory(appState);
     appState.renderFunctions.updateUI(appState);
-  } else {
-    console.log("changeLanguage: No render functions available");
   }
 
   return message;
 }
 
-// Helper function to set voice status
 export function setVoiceStatus(text) {
-  console.log("setVoiceStatus: Setting voice status to:", text);
   const el = document.getElementById("voiceStatus");
   if (el) {
     el.textContent = text;
-  } else {
-    console.log("setVoiceStatus: voiceStatus element not found");
   }
 }
 
@@ -215,7 +176,6 @@ export function convertWordsToNumbers(text) {
     free: 3,
   };
 
-  // Convert common misrecognitions
   text = text
     .toLowerCase()
     .replace(/\bto\b/g, "2")
@@ -224,18 +184,14 @@ export function convertWordsToNumbers(text) {
     .replace(/\btree\b/g, "3")
     .replace(/\bfree\b/g, "3");
 
-  // Convert number words to digits
   const words = text.split(/\s+/);
   let result = [];
-  let currentNumber = 0;
   let tempNumber = 0;
 
   for (let i = 0; i < words.length; i++) {
     const word = words[i].replace(/[^\w]/g, "");
-
     if (numberWords[word] !== undefined) {
       const num = numberWords[word];
-
       if (num === 100) {
         tempNumber *= num;
       } else if (num >= 100) {
@@ -259,5 +215,4 @@ export function convertWordsToNumbers(text) {
   return result.join(" ");
 }
 
-// Make changeLanguage available globally for UI events
 window.changeLanguage = changeLanguage;

@@ -1,11 +1,9 @@
-// suggestions.js - Enhanced with multilingual support
 export function generateSmartSuggestions(appState) {
   const suggestions = [];
   const now = new Date();
   const month = now.getMonth();
-  const langCode = appState.currentLang.split("-")[0]; // Get language code
+  const langCode = appState.currentLang.split("-")[0];
 
-  // 1. Frequently bought items (based on history)
   const frequencyMap = {};
   appState.shoppingHistory.forEach((item) => {
     frequencyMap[item] = (frequencyMap[item] || 0) + 1;
@@ -18,7 +16,6 @@ export function generateSmartSuggestions(appState) {
 
   suggestions.push(...frequentItems);
 
-  // 2. Seasonal items - language specific
   const seasonalItems = {
     en: {
       0: ["oranges", "grapefruit", "winter squash", "kale"],
@@ -83,7 +80,7 @@ export function generateSmartSuggestions(appState) {
       3: ["आटिचोक", "गाजर", "मूली", "हरा प्याज"],
       4: ["स्ट्रॉबेरी", "चेरी", "रूबर्ब", "खुबानी"],
       5: ["ब्लूबेरी", "मक्का", "तोरी", "खीरे"],
-      6: ["टमाटर", "आड़ू", "खीरे", "शिमला मिर्च"],
+      6: [" टमाटर", "आड़ू", "खीरे", "शिमला मिर्च"],
       7: ["तरबूज", "जामुन", "बैंगन", "हरी बीन्स"],
       8: ["सेब", "अंगूर", "कद्दू", "स्क्वाश"],
       9: ["नाशपाती", "मशरूम", "शकरकंद", "फूलगोभी"],
@@ -92,7 +89,6 @@ export function generateSmartSuggestions(appState) {
     },
   };
 
-  // Get seasonal items for current language or fallback to English
   const langSeasonal = seasonalItems[langCode] || seasonalItems["en"];
   suggestions.push(
     ...langSeasonal[month].filter(
@@ -102,7 +98,6 @@ export function generateSmartSuggestions(appState) {
     )
   );
 
-  // 3. Complementary items (if user has certain items)
   const complements = {
     pasta: ["pasta sauce", "parmesan cheese", "garlic bread"],
     coffee: ["cream", "sugar", "filters"],
@@ -130,7 +125,6 @@ export function generateSmartSuggestions(appState) {
     }
   });
 
-  // 4. Substitute suggestions
   Object.keys(appState.substitutes).forEach((item) => {
     if (
       appState.items.some((i) => i.name.toLowerCase() === item.toLowerCase()) &&
@@ -143,11 +137,10 @@ export function generateSmartSuggestions(appState) {
     }
   });
 
-  return [...new Set(suggestions)].slice(0, 6); // Remove duplicates and limit to 6
+  return [...new Set(suggestions)].slice(0, 6);
 }
 
 export function getSeasonalItemsForMonth(month, langCode = "en") {
-  // Seasonal items by month (0-11) and language
   const seasonalItems = {
     en: {
       0: [
@@ -466,7 +459,6 @@ export function getSeasonalItemsForMonth(month, langCode = "en") {
     },
   };
 
-  // Get seasonal items for current language or fallback to English
   return seasonalItems[langCode] && seasonalItems[langCode][month]
     ? seasonalItems[langCode][month]
     : seasonalItems["en"][month] || [];
